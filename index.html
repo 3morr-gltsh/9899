@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نونى الكيوت</title>
+    <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    #scene {
+      width:100%; height:540px; position:relative;
+      overflow:hidden; cursor:crosshair; border-radius:16px;
+      background:#1a0a2e;
+    }
+    /* === BEDROOM BG === */
+    .wall { position:absolute; inset:0; background:linear-gradient(180deg,#2d1b4e 0%,#3d2060 55%,#4a2575 55%,#3a1d5a 100%); }
+    .wallpaper {
+      position:absolute; inset:0;
+      background-image: repeating-linear-gradient(90deg,rgba(255,200,255,0.07) 0,rgba(255,200,255,0.07) 1px,transparent 1px,transparent 60px),
+        repeating-linear-gradient(0deg,rgba(255,200,255,0.07) 0,rgba(255,200,255,0.07) 1px,transparent 1px,transparent 60px);
+    }
+    .stars-bg { position:absolute; inset:0; pointer-events:none; }
+    .window {
+      position:absolute; top:30px; left:50%; transform:translateX(-50%);
+      width:160px; height:110px;
+      background:linear-gradient(180deg,#1a0a4e 0%,#0d0520 60%,#1a1040 100%);
+      border:6px solid #7c5cbf; border-radius:8px 8px 0 0;
+      box-shadow:0 0 30px rgba(150,100,255,0.3), inset 0 0 20px rgba(100,50,200,0.2);
+      overflow:hidden;
+    }
+    .window-cross { position:absolute; inset:0; pointer-events:none; }
+    .window-cross::before { content:''; position:absolute; left:50%; top:0; bottom:0; width:4px; background:#7c5cbf; transform:translateX(-50%); }
+    .window-cross::after { content:''; position:absolute; top:50%; left:0; right:0; height:4px; background:#7c5cbf; transform:translateY(-50%); }
+    .moon { position:absolute; top:12px; left:20px; width:32px; height:32px; border-radius:50%; background:#fef3c7; box-shadow:0 0 15px #fef3c7; }
+    .moon::after { content:''; position:absolute; top:3px; right:-3px; width:26px; height:26px; border-radius:50%; background:#1a0a4e; }
+    .win-star { position:absolute; background:#fff; border-radius:50%; box-shadow:0 0 4px #fff; }
+    .curtain-l { position:absolute; left:-2px; top:-2px; width:45px; height:120px; background:linear-gradient(90deg,#9b59b6,#7d3c98); border-radius:0 0 20px 0; }
+    .curtain-r { position:absolute; right:-2px; top:-2px; width:45px; height:120px; background:linear-gradient(270deg,#9b59b6,#7d3c98); border-radius:0 0 0 20px; }
+    .window-sill { position:absolute; top:136px; left:50%; transform:translateX(-50%); width:180px; height:12px; background:#5c3a8a; border-radius:4px; }
+    .plant { position:absolute; top:100px; right:18px; }
+    .nightstand { position:absolute; bottom:148px; right:30px; width:70px; height:55px; background:#5c3a1e; border-radius:6px 6px 0 0; }
+    .nightstand::after { content:''; position:absolute; bottom:0; left:5px; right:5px; height:8px; background:#4a2d18; border-radius:0 0 3px 3px; }
+    .lamp { position:absolute; bottom:200px; right:42px; }
+    .lamp-base { width:12px; height:28px; background:#c0975e; margin:0 auto; border-radius:2px; }
+    .lamp-shade { width:40px; height:24px; background:linear-gradient(180deg,#f9e4b7,#f5c842); border-radius:50% 50% 20% 20%; margin:0 auto -4px; box-shadow:0 0 20px rgba(245,200,66,0.5); position:relative; }
+    .lamp-light { position:absolute; bottom:195px; right:22px; width:80px; height:50px; background:radial-gradient(ellipse,rgba(255,220,100,0.25) 0%,transparent 70%); pointer-events:none; }
+    .book { position:absolute; bottom:202px; right:32px; width:30px; height:10px; background:#c0392b; border-radius:2px; transform:rotate(-5deg); }
+    .alarm { position:absolute; bottom:202px; right:68px; width:20px; height:18px; background:#aaa; border-radius:50% 50% 0 0; }
+    .alarm::after { content:''; position:absolute; top:-5px; left:4px; width:12px; height:8px; background:#888; border-radius:50% 50% 0 0; }
+    /* BED */
+    .bed-frame { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:420px; height:170px; background:#5c3a1e; border-radius:20px 20px 0 0; }
+    .headboard { position:absolute; bottom:155px; left:50%; transform:translateX(-50%); width:380px; height:60px; background:#7c4d26; border-radius:16px 16px 0 0; }
+    .headboard-deco { position:absolute; bottom:175px; left:50%; transform:translateX(-50%); width:340px; height:20px; background:#6b4420; border-radius:10px; }
+    .mattress { position:absolute; bottom:40px; left:50%; transform:translateX(-50%); width:400px; height:120px; background:linear-gradient(180deg,#f8e1f4,#f0c8ea); border-radius:12px; }
+    .pillow { position:absolute; bottom:130px; border-radius:14px; background:linear-gradient(135deg,#fff,#f8d7f5); border:2px solid #e8c4e8; }
+    .pillow-l { left:50%; transform:translateX(-180px); width:100px; height:50px; }
+    .pillow-r { left:50%; transform:translateX(-30px); width:100px; height:50px; }
+    .blanket { position:absolute; bottom:40px; left:50%; transform:translateX(-50%); width:400px; height:85px; background:linear-gradient(180deg,#9b59b6,#8e44ad); border-radius:12px; }
+    .blanket-fold { position:absolute; bottom:118px; left:50%; transform:translateX(-50%); width:400px; height:18px; background:linear-gradient(180deg,#c39bd3,#9b59b6); border-radius:12px 12px 0 0; }
+    .blanket-stripe { position:absolute; bottom:40px; left:50%; transform:translateX(-50%); width:400px; }
+    .rug { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:480px; height:45px; background:radial-gradient(ellipse,#8b4fa8,#6a3080); border-radius:50%; }
+    /* DECORATIONS */
+    .poster { position:absolute; top:45px; right:28px; width:55px; height:70px; background:linear-gradient(135deg,#ff9ff3,#f368e0); border-radius:4px; border:3px solid #c0975e; display:flex; align-items:center; justify-content:center; font-size:22px; }
+    .fairy-lights { position:absolute; top:22px; left:0; right:0; height:14px; pointer-events:none; }
+    /* CAT */
+    #cat {
+      position:absolute; width:110px; height:120px;
+      cursor:pointer; user-select:none;
+      filter:drop-shadow(0 6px 12px rgba(0,0,0,0.4));
+      transform-origin:center bottom;
+    }
+    #cat.happy { animation:happyBounce 0.5s ease; }
+    @keyframes happyBounce {
+      0%,100%{transform:translateY(0) rotate(0deg);}
+      25%{transform:translateY(-14px) rotate(-6deg);}
+      50%{transform:translateY(-7px) rotate(6deg);}
+      75%{transform:translateY(-16px) rotate(-4deg);}
+    }
+    @keyframes walkBody { 0%,100%{transform:rotate(0deg);} 25%{transform:rotate(-4deg);} 75%{transform:rotate(4deg);} }
+    #cat.is-walking svg { animation:walkBody 0.4s ease-in-out infinite; }
+    #tail { transform-origin:10px 5px; animation:tailWag 1.6s ease-in-out infinite; }
+    @keyframes tailWag { 0%,100%{transform:rotate(12deg);} 50%{transform:rotate(-22deg);} }
+    /* SPEECH */
+    #speech {
+      position:absolute; background:white; border-radius:18px; padding:9px 15px;
+      font-size:14px; font-weight:600; color:#8e44ad; max-width:190px;
+      box-shadow:0 4px 20px rgba(0,0,0,0.25); border:2px solid #d7bde2;
+      opacity:0; transform:scale(0.8) translateY(8px);
+      transition:opacity 0.3s,transform 0.3s; pointer-events:none; z-index:100;
+      text-align:center; line-height:1.5;
+    }
+    #speech.show { opacity:1; transform:scale(1) translateY(0); }
+    #speech::after {
+      content:''; position:absolute; bottom:-10px; left:22px;
+      border:10px solid transparent; border-top-color:#d7bde2; border-bottom:none;
+    }
+    /* PARTICLES */
+    .heart { position:absolute; pointer-events:none; z-index:50; animation:heartFloat 1.6s ease-out forwards; font-size:20px; }
+    @keyframes heartFloat { 0%{opacity:1;transform:translateY(0) scale(0.5);} 50%{opacity:1;transform:translateY(-45px) scale(1.3);} 100%{opacity:0;transform:translateY(-90px) scale(0.7);} }
+    .star-p { position:absolute; pointer-events:none; z-index:50; animation:starPop 1s ease-out forwards; font-size:16px; }
+    @keyframes starPop { 0%{opacity:1;transform:scale(0) rotate(0deg);} 50%{opacity:1;transform:scale(1.6) rotate(180deg);} 100%{opacity:0;transform:scale(0.5) rotate(360deg);} }
+    .shawarma-anim { position:absolute; pointer-events:none; z-index:60; animation:shawarmaFall 2.2s ease-in-out forwards; }
+    @keyframes shawarmaFall {
+      0%{transform:translateY(-80px) rotate(0deg) scale(0.5);opacity:1;}
+      40%{transform:translateY(0) rotate(360deg) scale(1.1);opacity:1;}
+      80%{transform:translateY(10px) rotate(380deg) scale(1);opacity:1;}
+      100%{transform:translateY(30px) rotate(390deg) scale(0.8);opacity:0;}
+    }
+    .click-ripple { position:absolute; width:44px; height:44px; border-radius:50%; background:rgba(200,100,255,0.35); pointer-events:none; z-index:10; transform:translate(-50%,-50%) scale(3.5); animation:ripple 0.6s ease-out forwards; }
+    @keyframes ripple { to{transform:translate(-50%,-50%) scale(3.5);opacity:0;} }
+    #score-display {
+      position:absolute; top:12px; left:14px; background:rgba(255,255,255,0.15);
+      backdrop-filter:blur(6px); border-radius:20px; padding:6px 14px;
+      font-size:13px; color:#f0d9ff; font-weight:600;
+      border:1.5px solid rgba(255,255,255,0.2); z-index:80;
+    }
+    #hint {
+      position:absolute; bottom:12px; left:50%; transform:translateX(-50%);
+      background:rgba(255,255,255,0.12); border-radius:14px; padding:5px 14px;
+      font-size:12px; color:#e8d5ff; pointer-events:none; z-index:80; white-space:nowrap;
+      backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,0.15);
+    }
+    </style>
+</head>
+<body>
+
+<div id="scene">
+  <!-- WALL & WALLPAPER -->
+  <div class="wall"></div>
+  <div class="wallpaper"></div>
+
+  <!-- FAIRY LIGHTS -->
+  <div class="fairy-lights" id="fairy"></div>
+
+  <!-- WINDOW -->
+  <div class="window">
+    <div class="window-cross"></div>
+    <div class="moon"></div>
+    <div class="win-star" style="width:3px;height:3px;top:15px;right:25px"></div>
+    <div class="win-star" style="width:2px;height:2px;top:30px;right:45px"></div>
+    <div class="win-star" style="width:2px;height:2px;top:20px;right:60px"></div>
+    <div class="win-star" style="width:3px;height:3px;top:50px;right:20px"></div>
+    <div class="win-star" style="width:2px;height:2px;top:60px;right:55px"></div>
+    <div class="win-star" style="width:2px;height:2px;top:75px;right:35px"></div>
+    <div class="curtain-l"></div>
+    <div class="curtain-r"></div>
+  </div>
+  <div class="window-sill"></div>
+
+  <!-- POSTER -->
+  <div class="poster">🌙</div>
+
+  <!-- PLANT -->
+  <div class="plant">
+    <svg width="45" height="60" viewBox="0 0 45 60">
+      <rect x="15" y="42" width="15" height="18" rx="3" fill="#7c4d26"/>
+      <ellipse cx="22" cy="30" rx="14" ry="16" fill="#27ae60"/>
+      <ellipse cx="12" cy="36" rx="9" ry="10" fill="#2ecc71"/>
+      <ellipse cx="33" cy="35" rx="9" ry="10" fill="#27ae60"/>
+      <ellipse cx="22" cy="22" rx="8" ry="10" fill="#2ecc71"/>
+    </svg>
+  </div>
+
+  <!-- NIGHTSTAND -->
+  <div class="nightstand"></div>
+  <div class="lamp">
+    <div class="lamp-shade"></div>
+    <div class="lamp-base"></div>
+  </div>
+  <div class="lamp-light"></div>
+  <div class="book"></div>
+  <div class="alarm"></div>
+
+  <!-- BED -->
+  <div class="rug"></div>
+  <div class="bed-frame"></div>
+  <div class="headboard"></div>
+  <div class="headboard-deco"></div>
+  <div class="mattress"></div>
+  <div class="pillow pillow-l"></div>
+  <div class="pillow pillow-r"></div>
+  <div class="blanket-fold"></div>
+  <div class="blanket"></div>
+
+  <!-- STARS BG -->
+  <canvas id="stars-canvas" class="stars-bg"></canvas>
+
+  <!-- SCORE -->
+  <div id="score-display">دلع: <span id="score">0</span></div>
+  <div id="hint">اضغطي في أي مكان وهتيجي عندك</div>
+
+  <!-- CAT -->
+  <div id="cat" style="left:90px;bottom:168px;">
+    <svg id="cat-svg" width="110" height="125" viewBox="0 0 110 125" xmlns="http://www.w3.org/2000/svg">
+      <!-- Tail -->
+      <g id="tail">
+        <path d="M60 108 Q88 96 93 72 Q98 52 82 47" stroke="#e8943a" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M82 47 Q76 39 82 33 Q88 27 82 21" stroke="#e8943a" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <circle cx="82" cy="19" r="7" fill="#f5c18a"/>
+      </g>
+      <!-- Body -->
+      <ellipse cx="55" cy="90" rx="34" ry="28" fill="#f5a742"/>
+      <ellipse cx="55" cy="95" rx="19" ry="17" fill="#fff5e6"/>
+      <!-- Body stripes -->
+      <path d="M38 78 Q46 73 51 83" stroke="#e8903a" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.6"/>
+      <path d="M42 88 Q50 83 54 93" stroke="#e8903a" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.6"/>
+      <path d="M70 78 Q62 73 58 83" stroke="#e8903a" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.6"/>
+      <path d="M67 88 Q59 83 57 93" stroke="#e8903a" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.6"/>
+      <!-- Head -->
+      <ellipse cx="55" cy="58" rx="30" ry="28" fill="#f5a742"/>
+      <!-- Ears -->
+      <polygon points="30,38 23,16 43,33" fill="#f5a742"/>
+      <polygon points="32,36 27,20 41,32" fill="#ffb3ba"/>
+      <polygon points="80,38 87,16 67,33" fill="#f5a742"/>
+      <polygon points="78,36 83,20 69,32" fill="#ffb3ba"/>
+      <!-- Head stripes -->
+      <path d="M43 36 Q50 30 47 43" stroke="#e8903a" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.65"/>
+      <path d="M55 32 Q55 26 55 40" stroke="#e8903a" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.65"/>
+      <path d="M67 36 Q60 30 63 43" stroke="#e8903a" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.65"/>
+      <!-- Eyes normal -->
+      <g id="eyes-normal">
+        <ellipse cx="43" cy="56" rx="8.5" ry="9.5" fill="white"/>
+        <ellipse cx="67" cy="56" rx="8.5" ry="9.5" fill="white"/>
+        <ellipse cx="43" cy="57" rx="5.5" ry="6.5" fill="#3cb043"/>
+        <ellipse cx="67" cy="57" rx="5.5" ry="6.5" fill="#3cb043"/>
+        <ellipse cx="43" cy="57" rx="3.5" ry="4.5" fill="#111"/>
+        <ellipse cx="67" cy="57" rx="3.5" ry="4.5" fill="#111"/>
+        <circle cx="45" cy="55" r="1.5" fill="white"/>
+        <circle cx="69" cy="55" r="1.5" fill="white"/>
+        <!-- Glasses frames -->
+        <rect x="33" y="49" width="19" height="15" rx="7" fill="none" stroke="#c0975e" stroke-width="2"/>
+        <rect x="57" y="49" width="19" height="15" rx="7" fill="none" stroke="#c0975e" stroke-width="2"/>
+        <line x1="52" y1="56" x2="57" y2="56" stroke="#c0975e" stroke-width="2"/>
+        <line x1="33" y1="54" x2="28" y2="52" stroke="#c0975e" stroke-width="1.5"/>
+        <line x1="76" y1="54" x2="81" y2="52" stroke="#c0975e" stroke-width="1.5"/>
+      </g>
+      <!-- Eyes happy -->
+      <g id="eyes-happy" style="display:none;">
+        <path d="M36 55 Q43 47 50 55" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M60 55 Q67 47 74 55" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- Glasses on happy face too -->
+        <rect x="33" y="49" width="19" height="15" rx="7" fill="none" stroke="#c0975e" stroke-width="2"/>
+        <rect x="57" y="49" width="19" height="15" rx="7" fill="none" stroke="#c0975e" stroke-width="2"/>
+        <line x1="52" y1="56" x2="57" y2="56" stroke="#c0975e" stroke-width="2"/>
+        <line x1="33" y1="54" x2="28" y2="52" stroke="#c0975e" stroke-width="1.5"/>
+        <line x1="76" y1="54" x2="81" y2="52" stroke="#c0975e" stroke-width="1.5"/>
+      </g>
+      <!-- Nose -->
+      <ellipse cx="55" cy="65" rx="4" ry="2.5" fill="#f48fb1"/>
+      <!-- Mouth normal -->
+      <path id="mouth-normal" d="M51 68 Q55 73 59 68" stroke="#e8903a" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- Mouth happy -->
+      <path id="mouth-happy" d="M49 68 Q55 76 61 68" stroke="#e8903a" stroke-width="2.5" fill="none" stroke-linecap="round" style="display:none;"/>
+      <!-- Whiskers -->
+      <line x1="16" y1="60" x2="41" y2="63" stroke="#f5c18a" stroke-width="1.5" opacity="0.8"/>
+      <line x1="18" y1="66" x2="41" y2="66" stroke="#f5c18a" stroke-width="1.5" opacity="0.8"/>
+      <line x1="16" y1="72" x2="41" y2="69" stroke="#f5c18a" stroke-width="1.5" opacity="0.8"/>
+      <line x1="94" y1="60" x2="69" y2="63" stroke="#f5c18a" stroke-width="1.5" opacity="0.8"/>
+      <line x1="92" y1="66" x2="69" y2="66" stroke="#f5c18a" stroke-width="1.5" opacity="0.8"/>
+      <line x1="94" y1="72" x2="69" y2="69" stroke="#f5c18a" stroke-width="1.5" opacity="0.8"/>
+      <!-- Blush -->
+      <ellipse cx="33" cy="66" rx="7" ry="4" fill="#ffb3ba" opacity="0.55"/>
+      <ellipse cx="77" cy="66" rx="7" ry="4" fill="#ffb3ba" opacity="0.55"/>
+      <!-- HELLO KITTY style bow -->
+      <g transform="translate(42, 12)">
+        <!-- Left wing -->
+        <ellipse cx="8" cy="9" rx="12" ry="8" fill="#ff3d85" transform="rotate(-30,8,9)"/>
+        <ellipse cx="8" cy="9" rx="10" ry="6" fill="#ff6bad" transform="rotate(-30,8,9)" opacity="0.5"/>
+        <!-- Right wing -->
+        <ellipse cx="20" cy="9" rx="12" ry="8" fill="#ff3d85" transform="rotate(30,20,9)"/>
+        <ellipse cx="20" cy="9" rx="10" ry="6" fill="#ff6bad" transform="rotate(30,20,9)" opacity="0.5"/>
+        <!-- Center knot -->
+        <circle cx="14" cy="9" r="6" fill="#ff3d85"/>
+        <circle cx="14" cy="9" r="4" fill="#ff1a70"/>
+        <circle cx="14" cy="9" r="2" fill="#ff6bad"/>
+        <!-- Dots on wings -->
+        <circle cx="5" cy="7" r="1.5" fill="#ff1a70" transform="rotate(-30,8,9)"/>
+        <circle cx="11" cy="12" r="1.5" fill="#ff1a70" transform="rotate(-30,8,9)"/>
+        <circle cx="23" cy="7" r="1.5" fill="#ff1a70" transform="rotate(30,20,9)"/>
+        <circle cx="17" cy="12" r="1.5" fill="#ff1a70" transform="rotate(30,20,9)"/>
+      </g>
+      <!-- Paws -->
+      <ellipse cx="40" cy="118" rx="12" ry="7" fill="#f5a742"/>
+      <ellipse cx="70" cy="118" rx="12" ry="7" fill="#f5a742"/>
+      <ellipse cx="40" cy="119" rx="9" ry="5" fill="#fff5e6"/>
+      <ellipse cx="70" cy="119" rx="9" ry="5" fill="#fff5e6"/>
+    </svg>
+  </div>
+
+  <div id="speech"></div>
+</div>
+
+<script>
+const scene = document.getElementById('scene');
+const cat = document.getElementById('cat');
+const speech = document.getElementById('speech');
+const scoreEl = document.getElementById('score');
+const eyesNormal = document.getElementById('eyes-normal');
+const eyesHappy = document.getElementById('eyes-happy');
+const mouthNormal = document.getElementById('mouth-normal');
+const mouthHappy = document.getElementById('mouth-happy');
+
+// إعداد ملف الصوت
+const meowSound = new Audio('meow.mp3');
+
+function playMeow() {
+  meowSound.currentTime = 0; // لإعادة الصوت من الأول لو اشتغل ورا بعضه سريع
+  meowSound.play().catch(e => console.log("تحتاج الصفحة لتفاعل أولاً لتشغيل الصوت"));
+}
+
+let score = 0;
+let catLeft = 90, catBottom = 168;
+let isWalking = false, isHappy = false;
+let speechTimeout = null, happyTimeout = null;
+let holdInterval = null, isPressingTarget = false;
+
+// Stars canvas
+const canvas = document.getElementById('stars-canvas');
+function resizeCanvas() { canvas.width = scene.offsetWidth; canvas.height = scene.offsetHeight; }
+resizeCanvas();
+const ctx = canvas.getContext('2d');
+const starsArr = Array.from({length:60}, () => ({
+  x: Math.random()*700, y: Math.random()*200,
+  r: Math.random()*1.8+0.4, t: Math.random()*Math.PI*2
+}));
+function drawStars() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  starsArr.forEach(s => {
+    s.t += 0.025;
+    const alpha = 0.4 + 0.4*Math.sin(s.t);
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+// Fairy lights
+const fairy = document.getElementById('fairy');
+const fairyColors = ['#ff6b9d','#ffd700','#7efff5','#ff9ff3','#a29bfe','#fd79a8','#fdcb6e'];
+let fairySVG = '<svg width="100%" height="14" viewBox="0 0 700 14" xmlns="http://www.w3.org/2000/svg">';
+for(let i=0;i<28;i++){
+  const x=15+i*24, c=fairyColors[i%fairyColors.length];
+  fairySVG+=`<line x1="${x}" y1="0" x2="${x}" y2="7" stroke="#888" stroke-width="1"/>`;
+  fairySVG+=`<circle cx="${x}" cy="11" r="4" fill="${c}" opacity="0.9"/>`;
+}
+fairySVG+='</svg>';
+fairy.innerHTML=fairySVG;
+
+// Shawarma SVG (realistic wrap)
+function shawarmaHTML() {
+  return `<svg width="54" height="70" viewBox="0 0 54 70" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="27" cy="58" rx="20" ry="12" fill="#c8860a"/>
+    <rect x="8" y="18" width="38" height="42" rx="12" fill="#d4a84b"/>
+    <ellipse cx="27" cy="20" rx="19" ry="10" fill="#c8860a"/>
+    <ellipse cx="27" cy="18" rx="18" ry="9" fill="#e8c56a"/>
+    <rect x="11" y="20" width="32" height="38" rx="10" fill="#d4a84b"/>
+    <ellipse cx="27" cy="23" rx="14" ry="7" fill="#e8603a"/>
+    <rect x="14" y="24" width="26" height="5" fill="#c0392b" rx="2" opacity="0.7"/>
+    <rect x="14" y="31" width="26" height="3" fill="#7dbb61" rx="2" opacity="0.8"/>
+    <rect x="14" y="36" width="26" height="3" fill="#e8e83a" rx="2" opacity="0.7"/>
+    <rect x="14" y="41" width="26" height="3" fill="#e8603a" rx="2" opacity="0.6"/>
+    <ellipse cx="27" cy="58" rx="18" ry="10" fill="#c8860a"/>
+    <ellipse cx="27" cy="55" rx="16" ry="8" fill="#d4a84b"/>
+    <rect x="11" y="53" width="32" height="8" rx="6" fill="#bf8520"/>
+    <path d="M15 25 Q27 30 39 25" stroke="#bf8520" stroke-width="1.5" fill="none" opacity="0.5"/>
+    <path d="M15 30 Q27 35 39 30" stroke="#bf8520" stroke-width="1" fill="none" opacity="0.4"/>
+  </svg>`;
+}
+
+const phrases = [
+  "بحبك ينوني",
+  "ياتي ياتييييي",
+  "هاتيييي شاورماااا",
+  "ينونيييييي",
+  "عايزه شاورما سورية دلوقتي",
+  "قومي اشربي مايه وهاتيلي معاكي",
+  "فطيرك حمراااا",
+  "ياتي ياتييييي بحبك",
+  "بحبك اوووي",
+  "هاتيلي شاورما يلا",
+];
+const catSounds = ["مررر", "نونو", "ميـاو", "برررر", "ميو"];
+
+function updateScore() { score++; scoreEl.textContent = score; }
+
+function showSpeech(text, dur=2800) {
+  clearTimeout(speechTimeout);
+  let l = catLeft + 62;
+  if(l + 190 > scene.offsetWidth) l = catLeft - 185;
+  speech.style.left = l + 'px';
+  speech.style.bottom = (catBottom + 95) + 'px';
+  speech.textContent = text;
+  speech.classList.add('show');
+  speechTimeout = setTimeout(() => speech.classList.remove('show'), dur);
+}
+
+function spawnHeart(x, y) {
+  const emojis = ['❤️','💕','💖','💗','💝'];
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  h.style.left = (x - 10 + Math.random()*30 - 15) + 'px';
+  h.style.bottom = y + 'px';
+  scene.appendChild(h);
+  setTimeout(() => h.remove(), 1700);
+}
+
+function spawnStar(x, y) {
+  const s = document.createElement('div');
+  s.className = 'star-p';
+  s.textContent = ['✨','💫','🌟'][Math.floor(Math.random()*3)];
+  s.style.left = (x + Math.random()*60 - 30) + 'px';
+  s.style.bottom = (y + 20 + Math.random()*30) + 'px';
+  scene.appendChild(s);
+  setTimeout(() => s.remove(), 1100);
+}
+
+function spawnShawarma(x, y) {
+  const sw = document.createElement('div');
+  sw.className = 'shawarma-anim';
+  sw.innerHTML = shawarmaHTML();
+  sw.style.left = (x - 27) + 'px';
+  sw.style.bottom = (y + 40) + 'px';
+  scene.appendChild(sw);
+  setTimeout(() => sw.remove(), 2300);
+}
+
+function spawnRipple(x, y) {
+  const r = document.createElement('div');
+  r.className = 'click-ripple';
+  r.style.left = x + 'px'; r.style.top = y + 'px';
+  scene.appendChild(r);
+  setTimeout(() => r.remove(), 700);
+}
+
+function makeHappy(dur=2800) {
+  isHappy = true;
+  eyesNormal.style.display = 'none'; eyesHappy.style.display = '';
+  mouthNormal.style.display = 'none'; mouthHappy.style.display = '';
+  cat.classList.add('happy');
+  clearTimeout(happyTimeout);
+  happyTimeout = setTimeout(() => {
+    isHappy = false;
+    eyesNormal.style.display = ''; eyesHappy.style.display = 'none';
+    mouthNormal.style.display = ''; mouthHappy.style.display = 'none';
+    cat.classList.remove('happy');
+  }, dur);
+}
+
+function walkTo(clientX, clientY, cb) {
+  if(isWalking) return;
+  const rect = scene.getBoundingClientRect();
+  const cx = clientX - rect.left;
+  const cy = clientY - rect.top;
+  const tx = Math.max(20, Math.min(scene.offsetWidth-130, cx-55));
+  const ty = Math.max(160, Math.min(scene.offsetHeight-130, scene.offsetHeight-cy-20));
+  isWalking = true;
+  cat.classList.add('is-walking');
+  const dist = Math.hypot(tx-catLeft, ty-catBottom);
+  const t = Math.max(500, Math.min(1800, dist*3));
+  cat.style.transition = `left ${t}ms ease-in-out, bottom ${t}ms ease-in-out`;
+  cat.style.left = tx + 'px'; cat.style.bottom = ty + 'px';
+  setTimeout(() => {
+    catLeft = tx; catBottom = ty;
+    isWalking = false;
+    cat.classList.remove('is-walking');
+    cat.style.transition = '';
+    if(cb) cb();
+  }, t+80);
+}
+
+function handleArrive() {
+  updateScore();
+  makeHappy(3200);
+  playMeow(); // تشغيل صوت القطة عند الوصول
+  const phrase = phrases[Math.floor(Math.random()*phrases.length)];
+  showSpeech(phrase, 3200);
+  for(let i=0;i<6;i++) setTimeout(()=>spawnHeart(catLeft+40+Math.random()*20, catBottom+80), i*130);
+  for(let i=0;i<3;i++) setTimeout(()=>spawnStar(catLeft, catBottom), i*180);
+  if(Math.random()<0.45) setTimeout(()=>spawnShawarma(catLeft+25, catBottom+55), 250);
+  cat.classList.add('happy');
+  setTimeout(()=>cat.classList.remove('happy'), 500);
+}
+
+scene.addEventListener('mousedown', (e) => {
+  const rect = scene.getBoundingClientRect();
+  spawnRipple(e.clientX-rect.left, e.clientY-rect.top);
+  if(!isWalking) {
+    showSpeech(catSounds[Math.floor(Math.random()*catSounds.length)], 1000);
+    playMeow(); // تشغيل صوت القطة عند الضغط لبدء الحركة
+  }
+  isPressingTarget = true;
+  walkTo(e.clientX, e.clientY, () => {
+    handleArrive();
+    holdInterval = setInterval(()=>{
+      if(isPressingTarget){ makeHappy(1200); spawnHeart(catLeft+40+Math.random()*20, catBottom+70); }
+    }, 650);
+  });
+});
+scene.addEventListener('mouseup', ()=>{ isPressingTarget=false; clearInterval(holdInterval); });
+scene.addEventListener('mouseleave', ()=>{ isPressingTarget=false; clearInterval(holdInterval); });
+scene.addEventListener('touchstart', (e)=>{
+  e.preventDefault();
+  const t=e.touches[0];
+  const rect=scene.getBoundingClientRect();
+  spawnRipple(t.clientX-rect.left, t.clientY-rect.top);
+  if(!isWalking) {
+    showSpeech(catSounds[Math.floor(Math.random()*catSounds.length)], 1000);
+    playMeow(); // تشغيل صوت القطة على الموبايل
+  }
+  isPressingTarget=true;
+  walkTo(t.clientX, t.clientY, ()=>{
+    handleArrive();
+    holdInterval=setInterval(()=>{ if(isPressingTarget){ makeHappy(1200); spawnHeart(catLeft+40+Math.random()*20, catBottom+70); } }, 650);
+  });
+},{passive:false});
+scene.addEventListener('touchend', ()=>{ isPressingTarget=false; clearInterval(holdInterval); });
+
+setInterval(()=>{
+  if(!isWalking && !isHappy) {
+    showSpeech(catSounds[Math.floor(Math.random()*catSounds.length)], 1000);
+    playMeow(); // تشغيل الصوت تلقائياً مع الحركة العشوائية للكلام
+  }
+}, 7000);
+</script>
+
+</body>
+</html>
